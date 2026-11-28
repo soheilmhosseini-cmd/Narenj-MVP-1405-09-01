@@ -14,6 +14,8 @@ interface MobileNavDrawerProps {
   hideHeader?: boolean;
   /** Optional custom header slot rendered inside a narenj-tray card */
   headerSlot?: React.ReactNode;
+  /** Optional surface background class for the slide-out sheet (defaults to warm cream paper) */
+  sheetClassName?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
 }
@@ -31,6 +33,7 @@ export function MobileNavDrawer({
   visibilityClass = '',
   hideHeader = false,
   headerSlot,
+  sheetClassName = 'bg-[#f5f1e4]',
   children,
   footer,
 }: MobileNavDrawerProps) {
@@ -67,12 +70,12 @@ export function MobileNavDrawer({
         aria-hidden="true"
       />
 
-      {/* Slide-out Cream Paper Sheet housing elevated white .narenj-tray cards */}
+      {/* Slide-out Sheet housing elevated white .narenj-tray cards */}
       <aside
         role="dialog"
         aria-modal={open ? 'true' : undefined}
         aria-label={title ?? 'منوی ناوبری'}
-        className={`relative z-10 w-[320px] max-w-[86vw] h-full bg-[#f5f1e4] border-l border-[#e0dbce] shadow-2xl flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`relative z-10 w-[320px] max-w-[86vw] h-full ${sheetClassName} border-l border-[#e0dbce] shadow-2xl flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           topOffsetClass === 'top-0' ? 'rounded-l-[28px]' : 'rounded-bl-[28px]'
         } ${open ? 'translate-x-0' : 'translate-x-full'}`}
       >

@@ -1,10 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bell,
   BookOpen,
   ChevronDown,
   ChevronUp,
-  Contrast,
   Home,
   LogOut,
   Search,
@@ -15,8 +14,6 @@ import {
   Clock,
   Coins,
   ArrowLeftRight,
-  Compass,
-  ZoomIn,
 } from 'lucide-react';
 import {
   ActivePracticeState,
@@ -41,7 +38,7 @@ import {
 } from './V3Stickers';
 import { PracticeSession } from './PracticeSession';
 import { SessionSummary, SessionSummaryData } from './SessionSummary';
-import { DrawerTrayGroup, MobileNavDrawer } from './MobileNavDrawer';
+import { DrawerTrayGroup } from './MobileNavDrawer';
 import { StudentMasteryChart } from './StudentMasteryChart';
 
 type StudentView = 'home' | 'library' | 'progress' | 'practice' | 'summary';
@@ -70,12 +67,7 @@ export function StudentWorkspace({
   progressMap,
   assignments,
   activeSession,
-  highContrast,
-  largeText,
-  onToggleHighContrast,
-  onToggleLargeText,
   onChangeAvatar,
-  onReplayOnboarding,
   onStartOrResumeSkill,
   onUpdateActiveSession,
   onCompleteSession,
@@ -89,6 +81,62 @@ export function StudentWorkspace({
   const [showNotifications, setShowNotifications] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(2);
+  const menuContainerRef = useRef<HTMLDivElement>(null);
+  const notificationsContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setDrawerOpen(false);
+      }
+    };
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(event.target as Node)
+      ) {
+        setDrawerOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handlePointerDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handlePointerDown);
+    };
+  }, [drawerOpen]);
+
+  useEffect(() => {
+    if (!showNotifications) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowNotifications(false);
+      }
+    };
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        notificationsContainerRef.current &&
+        !notificationsContainerRef.current.contains(event.target as Node)
+      ) {
+        setShowNotifications(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handlePointerDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handlePointerDown);
+    };
+  }, [showNotifications]);
 
   // Skill Library state (STU-02)
   const [searchQuery, setSearchQuery] = useState('');
@@ -176,39 +224,199 @@ export function StudentWorkspace({
     <div className="min-h-screen bg-white flex flex-col relative">
       {/* Narenj Design System V3 Page 11 Top Bar */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm">
-        {/* Sharp-Cornered Orange Menu Square Flush Top-Right (Morphs 3-line <-> X) */}
-        <button
-          type="button"
-          onClick={() => setDrawerOpen((prev) => !prev)}
-          data-open={drawerOpen ? 'true' : 'false'}
-          aria-expanded={drawerOpen}
-          aria-label={drawerOpen ? 'بستن منوی ناوبری' : 'باز کردن منوی ناوبری'}
-          className="narenj-menu-trigger top-0 right-0 w-16 h-16 sm:w-[78px] sm:h-[78px] rounded-none inline-flex items-center justify-center shrink-0 cursor-pointer z-10"
-        >
-          <span className="narenj-hamburger" aria-hidden="true">
-            <span className="narenj-hamburger-bar narenj-hamburger-bar--1" />
-            <span className="narenj-hamburger-bar narenj-hamburger-bar--2" />
-            <span className="narenj-hamburger-bar narenj-hamburger-bar--3" />
-          </span>
-        </button>
-
-        <div className="max-w-[1200px] mx-auto pr-[76px] sm:pr-[92px] min-[1240px]:pr-[72px] min-[1280px]:pr-[52px] min-[1312px]:pr-9 pl-5 md:pl-9 h-16 sm:h-[78px] flex items-center justify-between gap-4">
-          {/* RTL Start Zone: Aligned with right edge of inner content components */}
-          <div className="flex items-center gap-3 md:gap-5 min-w-0">
-            <div className="flex items-center gap-4 min-w-0">
+        <div className="max-w-[1200px] mx-auto px-5 md:px-9 h-16 sm:h-[78px] flex items-center justify-between gap-4">
+          {/* RTL Start Zone: Circular Blue Menu Trigger on the right with anchored dropdown directly beneath */}
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="relative shrink-0 flex items-center" ref={menuContainerRef}>
               <button
                 type="button"
-                onClick={() => setShowSettings(true)}
-                className="w-11 h-11 rounded-full overflow-hidden shrink-0 cursor-pointer"
-                title="تغییر آواتار و تنظیمات"
+                onClick={() => setDrawerOpen((prev) => !prev)}
+                data-open={drawerOpen ? 'true' : 'false'}
+                aria-expanded={drawerOpen}
+                aria-haspopup="menu"
+                aria-label={drawerOpen ? 'بستن منوی ناوبری' : 'باز کردن منوی ناوبری'}
+                className="narenj-menu-trigger w-11 h-11 rounded-full flex items-center justify-center shrink-0 cursor-pointer"
               >
-                <img
-                  src="/images/ui/ui-17.svg"
-                  alt={`${student.firstName} ${student.lastName}`}
-                  className="w-full h-full object-contain"
-                  referrerPolicy="no-referrer"
-                />
+                <span className="narenj-hamburger scale-[0.78]" aria-hidden="true">
+                  <span className="narenj-hamburger-bar narenj-hamburger-bar--1" />
+                  <span className="narenj-hamburger-bar narenj-hamburger-bar--2" />
+                  <span className="narenj-hamburger-bar narenj-hamburger-bar--3" />
+                </span>
               </button>
+
+              {/* Anchored White Dropdown Menu directly beneath the circular blue menu button */}
+              <div
+                role="dialog"
+                aria-label="منوی دانش‌آموز"
+                aria-hidden={!drawerOpen}
+                className={`absolute top-full right-0 mt-3 w-[300px] sm:w-[316px] max-w-[calc(100vw-2.5rem)] max-h-[calc(100vh-104px)] overflow-y-auto bg-white rounded-[24px] border border-[#e0dbce] shadow-[0_18px_44px_rgba(29,29,27,0.14)] p-3 space-y-2.5 z-50 origin-top-right transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  drawerOpen
+                    ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
+                    : 'opacity-0 -translate-y-2 scale-[0.97] pointer-events-none'
+                }`}
+              >
+                <DrawerTrayGroup>
+                  <nav aria-label="منوی ناوبری دانش‌آموز" className="space-y-1">
+                    {[
+                      { id: 'home', label: 'خانه من و تکلیف‌ها', icon: Home },
+                      { id: 'library', label: 'کتابخانه مهارت‌ها', icon: BookOpen },
+                      { id: 'progress', label: 'مسیر رشد و مدال‌ها', icon: TrendingUp },
+                    ].map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setView(item.id as StudentView);
+                          setDrawerOpen(false);
+                        }}
+                        className={`w-full min-h-[46px] px-3.5 rounded-[14px] text-sm flex items-center gap-3 transition-colors cursor-pointer ${
+                          view === item.id
+                            ? 'bg-[#fff2eb] text-[#ff5c0c] font-bold'
+                            : 'text-[#3c3c3c] font-semibold hover:bg-[#f5f1e4]'
+                        }`}
+                      >
+                        <item.icon className="w-5 h-5 shrink-0" />
+                        <span>{item.label}</span>
+                      </button>
+                    ))}
+                  </nav>
+                </DrawerTrayGroup>
+
+                <DrawerTrayGroup>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      setShowNotifications(true);
+                      setUnreadNotifications(0);
+                    }}
+                    className="w-full min-h-[44px] px-3.5 rounded-[14px] text-sm font-semibold text-[#3c3c3c] hover:bg-[#f5f1e4] flex items-center justify-between gap-3 transition-colors cursor-pointer"
+                  >
+                    <span className="inline-flex items-center gap-3">
+                      <Bell className="w-4 h-4 text-[#ff5c0c] shrink-0" />
+                      <span>اعلان‌های من</span>
+                    </span>
+                    {unreadNotifications > 0 && (
+                      <span className="w-5 h-5 rounded-full bg-[#ff5c0c] text-white text-[11px] font-bold inline-flex items-center justify-center tabular-nums">
+                        {toPersianDigits(unreadNotifications)}
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      setShowSettings(true);
+                    }}
+                    className="w-full min-h-[44px] px-3.5 rounded-[14px] text-sm font-semibold text-[#3c3c3c] hover:bg-[#f5f1e4] flex items-center gap-3 transition-colors cursor-pointer"
+                  >
+                    <Settings className="w-4 h-4 shrink-0" />
+                    <span>تغییر آواتار و تنظیمات</span>
+                  </button>
+                </DrawerTrayGroup>
+
+                <div className="narenj-tray border border-[#e0dbce]/80 p-2 space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      onSwitchToTeacherDemo();
+                    }}
+                    className="w-full min-h-[44px] px-3.5 rounded-[14px] bg-[#f5f1e4] hover:bg-[#e0dbce]/60 text-xs font-bold text-[#1d1d1b] flex items-center gap-2.5 transition-colors cursor-pointer"
+                  >
+                    <ArrowLeftRight className="w-4 h-4 text-[#ff5c0c] shrink-0" />
+                    <span>پیش‌نمایش پنل معلم (خانم راد)</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      onLogout();
+                    }}
+                    className="w-full min-h-[44px] px-3.5 rounded-[14px] text-sm font-semibold text-[#9e3908] hover:bg-[#fff2eb] flex items-center gap-2.5 transition-colors cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4 shrink-0" />
+                    <span>خروج از حساب کاربری</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="relative shrink-0 flex items-center" ref={notificationsContainerRef}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (showNotifications) {
+                      setShowNotifications(false);
+                    } else if (unreadNotifications > 0) {
+                      setDrawerOpen(false);
+                      setShowNotifications(true);
+                      setUnreadNotifications(0);
+                    } else {
+                      setShowSettings(true);
+                    }
+                  }}
+                  aria-expanded={showNotifications}
+                  className="relative w-11 h-11 rounded-full flex items-center justify-center shrink-0 cursor-pointer"
+                  title={unreadNotifications > 0 ? 'اعلان‌ها و تنظیمات' : 'تغییر آواتار و تنظیمات'}
+                >
+                  <img
+                    src="/images/ui/ui-17.svg"
+                    alt={`${student.firstName} ${student.lastName}`}
+                    className="block w-full h-full rounded-full object-contain"
+                    referrerPolicy="no-referrer"
+                  />
+                  {unreadNotifications > 0 && (
+                    <span
+                      aria-label={`${toPersianDigits(unreadNotifications)} اعلان خوانده‌نشده`}
+                      className="absolute -top-1.5 -right-2 min-w-[20px] h-5 px-1 rounded-full bg-[#ff5c0c] text-white text-[11px] font-bold border-2 border-white inline-flex items-center justify-center leading-none [font-variant-numeric:proportional-nums]"
+                    >
+                      {toPersianDigits(unreadNotifications)}
+                    </span>
+                  )}
+                </button>
+
+                {/* Anchored Notifications Popover directly beneath the student profile photo */}
+                <div
+                  role="dialog"
+                  aria-label="اعلان‌های یادگیری"
+                  aria-hidden={!showNotifications}
+                  className={`absolute top-full right-0 mt-3 w-[300px] sm:w-[320px] max-w-[calc(100vw-6rem)] sm:max-w-[calc(100vw-2.5rem)] bg-white rounded-[24px] border border-[#e0dbce] shadow-[0_18px_44px_rgba(29,29,27,0.14)] p-5 space-y-3 z-50 origin-top-right transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    showNotifications
+                      ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
+                      : 'opacity-0 -translate-y-2 scale-[0.97] pointer-events-none'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-base font-bold text-[#1d1d1b]">اعلان‌های من</h3>
+                    <button
+                      type="button"
+                      onClick={() => setShowNotifications(false)}
+                      className="text-[#686562] hover:text-[#1d1d1b] cursor-pointer"
+                      aria-label="بستن اعلان‌ها"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="space-y-2.5 text-sm">
+                    <div className="p-3 rounded-[14px] bg-[#fff2eb] border border-[#ffcbb1]">
+                      <p className="font-bold text-[#1d1d1b]">تکلیف تازه از خانم راد</p>
+                      <p className="text-xs text-[#3c3c3c] mt-0.5">
+                        تمرین «تشخیص دو شکل با مساحت برابر» تا چهارشنبه فعال است.
+                      </p>
+                    </div>
+                    <div className="p-3 rounded-[14px] bg-[#eef9e6] border border-[#8ed461]">
+                      <p className="font-bold text-[#1d1d1b]">مدال طلا ثبت شد</p>
+                      <p className="text-xs text-[#3c3c3c] mt-0.5">
+                        در مهارت «پیدا کردن ارزش ارقام در عددها» به امتیاز ۱۰۰ رسیدی!
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
               <div className="min-w-0">
                 <div className="flex flex-col items-start gap-0.5 whitespace-nowrap leading-tight">
                   <span className="text-sm font-bold text-[#1d1d1b]">{student.firstName}</span>
@@ -239,114 +447,8 @@ export function StudentWorkspace({
         </div>
       </header>
 
-      {/* V3 Page 11 Floating Left Accessibility & Utility Rail (Official SVGs 19–22 with Curtain Hover Motion) */}
-      <aside
-        aria-label="ابزارهای دسترس‌پذیری و اعلان‌ها"
-        className="hidden xl:flex flex-col items-start gap-1 fixed left-0 top-1/2 -translate-y-1/2 z-20"
-      >
-        <button
-          type="button"
-          onClick={() => {
-            setShowNotifications((v) => !v);
-            setUnreadNotifications(0);
-          }}
-          data-active={showNotifications ? 'true' : 'false'}
-          aria-label="اعلان‌ها"
-          title="اعلان‌ها"
-          className="narenj-rail-btn inline-flex items-center justify-center cursor-pointer overflow-visible"
-        >
-          <span className="narenj-rail-btn__curtain" aria-hidden="true" />
-          <svg
-            viewBox="0 0 25.5 25.5"
-            className="narenj-rail-btn__icon w-14 h-14 block"
-            aria-hidden="true"
-          >
-            <path
-              fill="currentColor"
-              fillRule="evenodd"
-              clipRule="evenodd"
-              d="M9.7,10.8c0.1-1.2,1.1-2.1,2.2-2.1l0.3,0l0-0.4c0-0.3,0.2-0.5,0.5-0.5c0.3,0,0.5,0.2,0.5,0.5l0,0.4l0.3,0c1.2,0,2.1,0.9,2.2,2.1l0.1,1.9c0,0.7,0.3,1.4,0.7,2c0.4,0.5,0,1.3-0.6,1.3l-1.8,0.2l0,0.6c0,0.8-0.7,1.4-1.5,1.4c-0.8,0-1.4-0.7-1.4-1.5l0-0.6l-1.8-0.2c-0.6-0.1-1-0.8-0.6-1.3c0.4-0.6,0.6-1.3,0.7-2L9.7,10.8z M11.9,9.5c-0.8,0-1.4,0.6-1.4,1.3l-0.1,1.9c-0.1,0.9-0.3,1.7-0.8,2.4c0,0,0,0.1,0,0.1l2,0.2c0.8,0.1,1.6,0.1,2.4,0l2-0.2c0,0,0.1-0.1,0-0.1c-0.5-0.7-0.8-1.5-0.8-2.4L15,10.8c0-0.8-0.7-1.3-1.4-1.3L11.9,9.5z M12.7,17.4c-0.4,0-0.7-0.3-0.7-0.7l0-0.4l1.3,0l0,0.4C13.4,17.1,13.1,17.4,12.7,17.4z"
-            />
-            <path
-              fill="currentColor"
-              d="M15.7,7.4c-0.2,0.1-0.2,0.4,0,0.6l0.7,0.8c0.3,0.3,0.4,0.7,0.4,1.1l0,1.4c0,0.2,0.2,0.4,0.4,0.4c0.2,0,0.4-0.2,0.4-0.4l0-1.4c0-0.6-0.2-1.2-0.6-1.6l-0.7-0.8C16.2,7.3,15.9,7.3,15.7,7.4z"
-            />
-          </svg>
-          {unreadNotifications > 0 && (
-            <span className="absolute -top-2 -right-2 z-10 w-5 h-5 rounded-full bg-[#ff5c0c] text-white text-[11px] font-bold inline-flex items-center justify-center tabular-nums">
-              {toPersianDigits(unreadNotifications)}
-            </span>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setShowSettings(true)}
-          data-active={showSettings ? 'true' : 'false'}
-          aria-label="تنظیمات و آواتار"
-          title="تنظیمات و آواتار"
-          className="narenj-rail-btn inline-flex items-center justify-center cursor-pointer"
-        >
-          <span className="narenj-rail-btn__curtain" aria-hidden="true" />
-          <svg
-            viewBox="0 0 25.5 25.5"
-            className="narenj-rail-btn__icon w-14 h-14 block"
-            aria-hidden="true"
-          >
-            <path
-              fill="currentColor"
-              d="M17.4,11.4c-0.1,0.1-0.1,0.2-0.2,0.3c-0.2,0.1-0.4,0.2-0.6,0.4c-0.2,0.1-0.3,0.3-0.2,0.5c0,0.1,0,0.3,0,0.4c0,0.2,0.1,0.4,0.3,0.5c0.2,0.1,0.4,0.2,0.5,0.3c0.2,0.1,0.3,0.3,0.2,0.5c-0.1,0.2-0.2,0.4-0.3,0.6c-0.1,0.2-0.2,0.3-0.4,0.2c-0.2,0-0.4-0.1-0.6-0.1c-0.2-0.1-0.4,0-0.5,0.2c-0.1,0.1-0.2,0.2-0.3,0.3C15,15.6,15,15.7,15,15.9c0.1,0.2,0.1,0.4,0.1,0.6c0.1,0.3,0,0.4-0.3,0.5c-0.2,0.1-0.4,0.2-0.6,0.3c-0.2,0.1-0.4,0-0.5-0.2c-0.1-0.2-0.2-0.4-0.4-0.5c-0.1-0.2-0.3-0.3-0.5-0.2c-0.1,0-0.3,0-0.4,0c-0.2,0-0.4,0.1-0.5,0.2c-0.1,0.2-0.2,0.3-0.3,0.5c-0.1,0.2-0.3,0.3-0.6,0.2c-0.2-0.1-0.4-0.2-0.6-0.2c-0.2-0.1-0.3-0.2-0.2-0.5c0-0.2,0.1-0.4,0.1-0.6c0.1-0.2,0-0.4-0.2-0.6c-0.1-0.1-0.2-0.2-0.3-0.3C9.9,15,9.8,15,9.6,15c-0.2,0.1-0.4,0.1-0.6,0.1c-0.3,0.1-0.4,0-0.5-0.3c-0.1-0.2-0.2-0.4-0.3-0.6c-0.1-0.2,0-0.4,0.2-0.5c0.2-0.1,0.4-0.2,0.5-0.3c0.2-0.1,0.3-0.3,0.3-0.5c0-0.1,0-0.3,0-0.4c0-0.2-0.1-0.3-0.2-0.4c-0.2-0.1-0.4-0.2-0.5-0.3c-0.2-0.1-0.3-0.3-0.2-0.5c0.1-0.2,0.2-0.4,0.3-0.6c0.1-0.2,0.2-0.3,0.4-0.2c0.2,0,0.5,0.1,0.7,0.1c0.2,0,0.4,0,0.5-0.1c0.1-0.1,0.2-0.2,0.3-0.3c0.1-0.1,0.2-0.3,0.1-0.4c-0.1-0.2-0.1-0.4-0.2-0.7c-0.1-0.3,0-0.4,0.3-0.5c0.2-0.1,0.4-0.2,0.6-0.2c0.2-0.1,0.4,0,0.5,0.2c0.1,0.2,0.2,0.4,0.4,0.5c0.1,0.2,0.3,0.2,0.4,0.2c0.1,0,0.3,0,0.4,0c0.2,0,0.4-0.1,0.5-0.3c0.1-0.2,0.2-0.3,0.3-0.5c0.1-0.2,0.3-0.3,0.5-0.2c0.2,0.1,0.4,0.2,0.6,0.3c0.2,0.1,0.3,0.2,0.2,0.4c0,0.2-0.1,0.4-0.1,0.6c0,0.2,0,0.4,0.2,0.5c0.1,0.1,0.2,0.2,0.3,0.3c0.1,0.1,0.3,0.2,0.5,0.1c0.2-0.1,0.4-0.1,0.7-0.2c0.2-0.1,0.4,0,0.5,0.3c0.1,0.2,0.2,0.4,0.2,0.6C17.3,11.2,17.3,11.3,17.4,11.4C17.3,11.4,17.4,11.4,17.4,11.4z M14.7,12.7c0-1.1-0.9-1.9-1.9-1.9c-1.1,0-1.9,0.9-1.9,1.9c0,1.1,0.9,1.9,1.9,2C13.8,14.7,14.7,13.8,14.7,12.7z"
-            />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          onClick={onToggleHighContrast}
-          data-active={highContrast ? 'true' : 'false'}
-          aria-pressed={highContrast}
-          aria-label="تغییر کنتراست نمایش"
-          title="حالت کنتراست بالا"
-          className="narenj-rail-btn inline-flex items-center justify-center cursor-pointer"
-        >
-          <span className="narenj-rail-btn__curtain" aria-hidden="true" />
-          <svg
-            viewBox="0 0 25.5 25.5"
-            className="narenj-rail-btn__icon w-14 h-14 block"
-            aria-hidden="true"
-          >
-            <path
-              fill="currentColor"
-              d="M17.1,12.7c0-2.4-1.9-4.3-4.3-4.3l0,0l0,0l0,0c-0.9,0-1.7,0.3-2.4,0.7c-0.1,0.1-0.2,0.2-0.3,0.2c-1,0.8-1.6,2-1.6,3.3S9,15.3,10,16.1c0.1,0.1,0.2,0.2,0.3,0.2c0.7,0.5,1.5,0.7,2.4,0.7l0,0l0,0l0,0C15.1,17.1,17.1,15.1,17.1,12.7z M12.8,16.7V8.8c2.2,0,4,1.8,4,4S14.9,16.7,12.8,16.7z"
-            />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          onClick={onToggleLargeText}
-          data-active={largeText ? 'true' : 'false'}
-          aria-pressed={largeText}
-          aria-label="بزرگ‌نمایی متن"
-          title="بزرگ‌نمایی متن برای خوانایی بیشتر"
-          className="narenj-rail-btn inline-flex items-center justify-center cursor-pointer"
-        >
-          <span className="narenj-rail-btn__curtain" aria-hidden="true" />
-          <svg
-            viewBox="0 0 25.5 25.5"
-            className="narenj-rail-btn__icon w-14 h-14 block"
-            aria-hidden="true"
-          >
-            <path
-              fill="currentColor"
-              d="M11.6,7.8c-2.1,0-3.8,1.7-3.8,3.8c0,2.1,1.7,3.8,3.8,3.8c1,0,1.8-0.4,2.5-1l0.2,0.2l-0.2,0.2c-0.1,0.1-0.1,0.3,0,0.4l2.3,2.3c0.1,0.1,0.1,0.1,0.2,0.1c0.1,0,0.1,0,0.2-0.1l0.7-0.8c0.1-0.1,0.1-0.3,0-0.4l-2.3-2.3c-0.1-0.1-0.1-0.1-0.2-0.1c-0.1,0-0.1,0-0.2,0.1l-0.2,0.2l-0.2-0.2c0.6-0.7,1-1.6,1-2.5C15.4,9.5,13.7,7.8,11.6,7.8z M11.6,8.3c1.8,0,3.2,1.5,3.2,3.3s-1.5,3.3-3.2,3.3s-3.2-1.5-3.2-3.3S9.9,8.3,11.6,8.3z M11.7,9.5c-0.9,0-1.7,0.6-2,1.4c0,0.1,0,0.3,0.1,0.3c0,0,0.1,0,0.1,0c0.1,0,0.2-0.1,0.2-0.2c0.2-0.6,0.8-1.1,1.5-1.1c0.1,0,0.2-0.1,0.2-0.2C11.9,9.6,11.8,9.5,11.7,9.5z M9.9,11.8c-0.1,0-0.2,0.1-0.2,0.2v0c0,0.1,0.1,0.2,0.3,0.2c0.1,0,0.2-0.1,0.2-0.2v0C10.1,11.9,10,11.8,9.9,11.8L9.9,11.8z M15.1,14.8l1.9,1.9L16.6,17l-1.9-1.9L15.1,14.8z"
-            />
-          </svg>
-        </button>
-      </aside>
-
       {/* Main Content Workspace */}
-      <main className="flex-1 w-full max-w-[1200px] mx-auto px-5 md:pl-9 md:pr-[92px] min-[1240px]:pr-[72px] min-[1280px]:pr-[52px] min-[1312px]:pr-9 py-6 md:py-9">
+      <main className="flex-1 w-full max-w-[1200px] mx-auto px-5 md:px-9 py-6 md:py-9">
         {/* ==================== STU-01: STUDENT HOME ==================== */}
         {view === 'home' && (
           <div className="space-y-10">
@@ -395,27 +497,21 @@ export function StudentWorkspace({
                       </h2>
 
                       <div className="space-y-2 pb-1">
-                        <div className="relative h-2.5 w-full rounded-full bg-white shadow-[inset_0_1px_2px_rgba(29,29,27,0.06)]">
+                        <div className="relative h-2.5 w-full rounded-full bg-white">
                           <div
-                            className="h-full rounded-full bg-gradient-to-l from-[#8ed461] to-[#74c644] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] transition-all duration-300"
+                            className="h-full rounded-full bg-[#8ed461] transition-all duration-300"
                             style={{ width: `${fractionPercent}%` }}
                           />
                           <span
-                            className={`absolute top-1/2 -translate-y-1/2 translate-x-1/2 w-[21px] h-[21px] rounded-full border-2 border-white inline-flex items-center justify-center transition-transform duration-150 ${
+                            className={`absolute top-1/2 -translate-y-1/2 translate-x-1/2 w-4 h-4 rounded-full border-2 border-white inline-flex items-center justify-center transition-transform duration-150 ${
                               fractionPercent >= 80 ? 'bg-[#8ed461]' : 'bg-[#ff5c0c]'
                             }`}
                             style={{ insetInlineStart: '80%' }}
                             title="هدف تمرین: نمرهٔ ۸۰"
                             aria-hidden="true"
                           >
-                            <svg viewBox="0 0 16 16" className="w-3 h-3" fill="none">
-                              <path
-                                d="M8 1.6l1.75 3.65 4 .55-2.92 2.8.72 3.98L8 10.65l-3.55 1.93.72-3.98-2.92-2.8 4-.55L8 1.6z"
-                                fill="#f5e211"
-                                stroke="#f5e211"
-                                strokeWidth="0.9"
-                                strokeLinejoin="round"
-                              />
+                            <svg viewBox="0 0 16 16" className="w-2 h-2" fill="none">
+                              <circle cx="8" cy="8" r="4.5" fill="#ffe121" />
                             </svg>
                           </span>
                         </div>
@@ -518,7 +614,7 @@ export function StudentWorkspace({
                               {item.dueLabel}
                             </p>
                             {item.status === 'overdue' ? (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f5e211] text-[#1d1d1b] text-xs font-semibold shrink-0">
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ffe121] text-[#1d1d1b] text-xs font-semibold shrink-0">
                                 <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                 <span>مهلت گذشته</span>
                               </span>
@@ -541,22 +637,23 @@ export function StudentWorkspace({
                               />
                             )}
                             <span
-                              className={`absolute top-1/2 -translate-y-1/2 translate-x-1/2 w-[19px] h-[19px] rounded-full border-2 border-white inline-flex items-center justify-center transition-transform duration-150 group-hover:scale-115 ${
+                              className={`absolute top-1/2 -translate-y-1/2 translate-x-1/2 w-[15px] h-[15px] rounded-full border-2 border-white inline-flex items-center justify-center transition-transform duration-150 group-hover:scale-115 ${
                                 item.status === 'completed' || item.score >= item.target
                                   ? 'bg-[#8ed461]'
-                                  : 'bg-[#ff5c0c]'
+                                  : item.status === 'overdue'
+                                    ? 'bg-[#ffe121]'
+                                    : 'bg-[#ff5c0c]'
                               }`}
                               style={{ insetInlineStart: `${item.target}%` }}
                               title={`هدف تکلیف: نمرهٔ ${toPersianDigits(item.target)}`}
                               aria-hidden="true"
                             >
-                              <svg viewBox="0 0 16 16" className="w-2.5 h-2.5" fill="none">
-                                <path
-                                  d="M8 1.6l1.75 3.65 4 .55-2.92 2.8.72 3.98L8 10.65l-3.55 1.93.72-3.98-2.92-2.8 4-.55L8 1.6z"
-                                  fill="#f5e211"
-                                  stroke="#f5e211"
-                                  strokeWidth="0.9"
-                                  strokeLinejoin="round"
+                              <svg viewBox="0 0 16 16" className="w-[7px] h-[7px]" fill="none">
+                                <circle
+                                  cx="8"
+                                  cy="8"
+                                  r="4.5"
+                                  fill={item.status === 'overdue' ? '#ff5c0c' : '#ffe121'}
                                 />
                               </svg>
                             </span>
@@ -657,7 +754,7 @@ export function StudentWorkspace({
                     score: 100,
                     coins: 30,
                     when: 'دیروز',
-                    icon: '/images/ui/res-22-24.svg',
+                    icon: '/images/ui/res-25.svg',
                   },
                   {
                     id: 'res-time',
@@ -665,7 +762,7 @@ export function StudentWorkspace({
                     score: 85,
                     coins: 20,
                     when: '۳ روز پیش',
-                    icon: '/images/ui/res-22-23.svg',
+                    icon: '/images/ui/res-26.svg',
                   },
                   {
                     id: 'res-mult-2d',
@@ -673,7 +770,7 @@ export function StudentWorkspace({
                     score: 65,
                     coins: 10,
                     when: '۵ روز پیش',
-                    icon: '/images/ui/res-22-22.svg',
+                    icon: '/images/ui/res-27.svg',
                   },
                 ].map((res, idx) => (
                   <div
@@ -706,7 +803,7 @@ export function StudentWorkspace({
                         <span className="text-sm text-[#3c3c3c] tabular-nums">
                           نمرهٔ {toPersianDigits(res.score)} از ۱۰۰
                         </span>
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f5e211] text-[#1d1d1b] text-xs font-bold tabular-nums">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ffe121] text-[#1d1d1b] text-xs font-bold tabular-nums">
                           <Coins className="w-3.5 h-3.5 text-[#1d1d1b] shrink-0" aria-hidden="true" />
                           <span>{toPersianDigits(res.coins)} سکه گرفتی</span>
                         </span>
@@ -1081,188 +1178,6 @@ export function StudentWorkspace({
         )}
       </main>
 
-      {/* Slide-out Navigation Drawer (narenj-tray aesthetic, synchronized below morphing orange menu button) */}
-      <MobileNavDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        topOffsetClass="top-16 sm:top-[78px]"
-        hideHeader
-        title="منوی دانش‌آموز"
-        footer={
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                setDrawerOpen(false);
-                onSwitchToTeacherDemo();
-              }}
-              className="w-full min-h-[46px] px-3.5 rounded-[14px] bg-[#f5f1e4] hover:bg-[#e0dbce]/60 text-xs font-bold text-[#1d1d1b] flex items-center gap-2.5 transition-colors cursor-pointer"
-            >
-              <ArrowLeftRight className="w-4 h-4 text-[#ff5c0c] shrink-0" />
-              <span>پیش‌نمایش پنل معلم (خانم راد)</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setDrawerOpen(false);
-                onLogout();
-              }}
-              className="w-full min-h-[46px] px-3.5 rounded-[14px] text-sm font-semibold text-[#9e3908] hover:bg-[#fff2eb] flex items-center gap-2.5 transition-colors cursor-pointer"
-            >
-              <LogOut className="w-4 h-4 shrink-0" />
-              <span>خروج از حساب کاربری</span>
-            </button>
-          </>
-        }
-      >
-        <DrawerTrayGroup label="ناوبری اصلی">
-          <nav aria-label="منوی ناوبری دانش‌آموز" className="space-y-1">
-            {[
-              { id: 'home', label: 'خانه من و تکلیف‌ها', icon: Home },
-              { id: 'library', label: 'کتابخانه مهارت‌ها', icon: BookOpen },
-              { id: 'progress', label: 'مسیر رشد و مدال‌ها', icon: TrendingUp },
-            ].map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setView(item.id as StudentView);
-                  setDrawerOpen(false);
-                }}
-                className={`w-full min-h-[48px] px-3.5 rounded-[14px] text-sm flex items-center gap-3 transition-colors cursor-pointer ${
-                  view === item.id
-                    ? 'bg-[#fff2eb] text-[#ff5c0c] font-bold'
-                    : 'text-[#3c3c3c] font-semibold hover:bg-[#f5f1e4]'
-                }`}
-              >
-                <item.icon className="w-5 h-5 shrink-0" />
-                <span>{item.label}</span>
-              </button>
-            ))}
-          </nav>
-        </DrawerTrayGroup>
-
-        <DrawerTrayGroup label="تنظیمات و ابزارها">
-          <button
-            type="button"
-            onClick={() => {
-              setDrawerOpen(false);
-              setShowNotifications(true);
-              setUnreadNotifications(0);
-            }}
-            className="xl:hidden w-full min-h-[46px] px-3.5 rounded-[14px] text-sm font-semibold text-[#3c3c3c] hover:bg-[#f5f1e4] flex items-center justify-between gap-3 transition-colors cursor-pointer"
-          >
-            <span className="inline-flex items-center gap-3">
-              <Bell className="w-4 h-4 text-[#ff5c0c] shrink-0" />
-              <span>اعلان‌های من</span>
-            </span>
-            {unreadNotifications > 0 && (
-              <span className="w-5 h-5 rounded-full bg-[#ff5c0c] text-white text-[11px] font-bold inline-flex items-center justify-center tabular-nums">
-                {toPersianDigits(unreadNotifications)}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setDrawerOpen(false);
-              setShowSettings(true);
-            }}
-            className="w-full min-h-[46px] px-3.5 rounded-[14px] text-sm font-semibold text-[#3c3c3c] hover:bg-[#f5f1e4] flex items-center gap-3 transition-colors cursor-pointer"
-          >
-            <Settings className="w-4 h-4 shrink-0" />
-            <span>تغییر آواتار و تنظیمات</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onToggleHighContrast}
-            aria-pressed={highContrast}
-            className="xl:hidden w-full min-h-[46px] px-3.5 rounded-[14px] text-sm font-semibold text-[#3c3c3c] hover:bg-[#f5f1e4] flex items-center justify-between gap-3 transition-colors cursor-pointer"
-          >
-            <span className="inline-flex items-center gap-3">
-              <Contrast className="w-4 h-4 shrink-0" />
-              <span>حالت کنتراست بالا</span>
-            </span>
-            <span
-              className={`text-xs font-bold ${
-                highContrast ? 'text-[#ff5c0c]' : 'text-[#686562]'
-              }`}
-            >
-              {highContrast ? 'روشن' : 'خاموش'}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onToggleLargeText}
-            aria-pressed={largeText}
-            className="xl:hidden w-full min-h-[46px] px-3.5 rounded-[14px] text-sm font-semibold text-[#3c3c3c] hover:bg-[#f5f1e4] flex items-center justify-between gap-3 transition-colors cursor-pointer"
-          >
-            <span className="inline-flex items-center gap-3">
-              <ZoomIn className="w-4 h-4 shrink-0" />
-              <span>بزرگ‌نمایی متن</span>
-            </span>
-            <span
-              className={`text-xs font-bold ${
-                largeText ? 'text-[#ff5c0c]' : 'text-[#686562]'
-              }`}
-            >
-              {largeText ? 'روشن' : 'خاموش'}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setDrawerOpen(false);
-              onReplayOnboarding();
-            }}
-            className="w-full min-h-[46px] px-3.5 rounded-[14px] text-sm font-semibold text-[#3c3c3c] hover:bg-[#f5f1e4] flex items-center gap-3 transition-colors cursor-pointer"
-          >
-            <Compass className="w-4 h-4 shrink-0" />
-            <span>مشاهده مجدد تور راهنما</span>
-          </button>
-        </DrawerTrayGroup>
-      </MobileNavDrawer>
-
-      {/* Notifications Popover */}
-      {showNotifications && (
-        <div
-          className="fixed left-4 right-4 sm:left-16 sm:right-auto top-20 sm:top-1/2 sm:-translate-y-1/2 z-40 sm:w-80 bg-white rounded-[22px] border border-[#e0dbce] shadow-xl p-5 space-y-3"
-          role="dialog"
-          aria-label="اعلان‌های یادگیری"
-        >
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-[#1d1d1b]">اعلان‌های من</h3>
-            <button
-              type="button"
-              onClick={() => setShowNotifications(false)}
-              className="text-[#686562] hover:text-[#1d1d1b] cursor-pointer"
-              aria-label="بستن اعلان‌ها"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <div className="space-y-2.5 text-sm">
-            <div className="p-3 rounded-[14px] bg-[#fff2eb] border border-[#ffcbb1]">
-              <p className="font-bold text-[#1d1d1b]">تکلیف تازه از خانم راد</p>
-              <p className="text-xs text-[#3c3c3c] mt-0.5">
-                تمرین «تشخیص دو شکل با مساحت برابر» تا چهارشنبه فعال است.
-              </p>
-            </div>
-            <div className="p-3 rounded-[14px] bg-[#eef9e6] border border-[#8ed461]">
-              <p className="font-bold text-[#1d1d1b]">مدال طلا ثبت شد</p>
-              <p className="text-xs text-[#3c3c3c] mt-0.5">
-                در مهارت «پیدا کردن ارزش ارقام در عددها» به امتیاز ۱۰۰ رسیدی!
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Settings & Avatar Picker Modal */}
       {showSettings && (
         <div
@@ -1287,7 +1202,6 @@ export function StudentWorkspace({
             </div>
 
             <div className="space-y-3">
-              <p className="text-sm font-bold text-[#1d1d1b]">آواتار من</p>
               <div className="grid grid-cols-4 gap-3">
                 {AVATAR_REGISTRY.filter((a) => a.category === 'girl' || a.category === 'boy').map(
                   (av) => {
@@ -1317,38 +1231,6 @@ export function StudentWorkspace({
                   }
                 )}
               </div>
-            </div>
-
-            <div className="space-y-2.5 pt-3 border-t border-[#e0dbce]">
-              <p className="text-sm font-bold text-[#1d1d1b]">دسترس‌پذیری و خوانایی</p>
-              <label className="flex items-center justify-between p-3 rounded-[14px] bg-[#f5f1e4] cursor-pointer">
-                <span className="text-sm font-semibold text-[#1d1d1b]">بزرگ‌نمایی متن</span>
-                <input
-                  type="checkbox"
-                  checked={largeText}
-                  onChange={onToggleLargeText}
-                  className="w-5 h-5 accent-[#ff5c0c]"
-                />
-              </label>
-              <label className="flex items-center justify-between p-3 rounded-[14px] bg-[#f5f1e4] cursor-pointer">
-                <span className="text-sm font-semibold text-[#1d1d1b]">کنتراست بالاتر رنگ‌ها</span>
-                <input
-                  type="checkbox"
-                  checked={highContrast}
-                  onChange={onToggleHighContrast}
-                  className="w-5 h-5 accent-[#ff5c0c]"
-                />
-              </label>
-            </div>
-
-            <div className="flex justify-end">
-              <V3PillButton
-                type="button"
-                showArrow={false}
-                onClick={() => setShowSettings(false)}
-              >
-                ذخیره و بستن
-              </V3PillButton>
             </div>
           </div>
         </div>

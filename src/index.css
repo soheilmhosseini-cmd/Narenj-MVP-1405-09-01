@@ -38,7 +38,7 @@
 
   /* Accent Palette — V3 */
   --narenj-sky-pop: #2ba0ff;
-  --narenj-highlighter-yellow: #f5e211;
+  --narenj-highlighter-yellow: #ffe121;
   --narenj-fresh-grass: #8ed461;
   --narenj-coral-pop: #ff705d;
   --narenj-sticky-green: #e1eb80;
@@ -275,10 +275,15 @@ body {
    Kherad-Inspired Editorial Edge-Button Hover Motion & 3-Line to X Morph
    ============================================================================ */
 .narenj-menu-trigger {
-  position: absolute;
+  position: relative;
   overflow: hidden;
-  background-color: var(--narenj-orange-500);
+  background-color: var(--narenj-sky-pop);
   color: var(--narenj-white);
+  transition: background-color 180ms ease;
+}
+
+.narenj-menu-trigger:hover {
+  background-color: #1c8fed;
 }
 
 .narenj-hamburger {
