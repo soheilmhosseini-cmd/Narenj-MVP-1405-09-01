@@ -221,12 +221,12 @@ export function StudentWorkspace({
   }, [progressMap]);
 
   return (
-    <div className="min-h-screen bg-white flex flex-col relative">
+    <div className="min-h-screen bg-white flex flex-col relative overflow-x-clip">
       {/* Narenj Design System V3 Page 11 Top Bar */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm">
-        <div className="max-w-[1200px] mx-auto px-5 md:px-9 h-16 sm:h-[78px] flex items-center justify-between gap-4">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 md:px-9 h-16 sm:h-[78px] flex items-center justify-between gap-3 sm:gap-4">
           {/* RTL Start Zone: Circular Blue Menu Trigger on the right with anchored dropdown directly beneath */}
-          <div className="flex items-center gap-4 min-w-0">
+          <div className="flex items-center gap-3.5 sm:gap-5 min-w-0">
             <div className="relative shrink-0 flex items-center" ref={menuContainerRef}>
               <button
                 type="button"
@@ -235,9 +235,9 @@ export function StudentWorkspace({
                 aria-expanded={drawerOpen}
                 aria-haspopup="menu"
                 aria-label={drawerOpen ? 'بستن منوی ناوبری' : 'باز کردن منوی ناوبری'}
-                className="narenj-menu-trigger w-11 h-11 rounded-full flex items-center justify-center shrink-0 cursor-pointer"
+                className="narenj-menu-trigger w-12 h-12 rounded-full flex items-center justify-center shrink-0 cursor-pointer"
               >
-                <span className="narenj-hamburger scale-[0.78]" aria-hidden="true">
+                <span className="narenj-hamburger scale-[0.86]" aria-hidden="true">
                   <span className="narenj-hamburger-bar narenj-hamburger-bar--1" />
                   <span className="narenj-hamburger-bar narenj-hamburger-bar--2" />
                   <span className="narenj-hamburger-bar narenj-hamburger-bar--3" />
@@ -249,7 +249,7 @@ export function StudentWorkspace({
                 role="dialog"
                 aria-label="منوی دانش‌آموز"
                 aria-hidden={!drawerOpen}
-                className={`absolute top-full right-0 mt-3 w-[300px] sm:w-[316px] max-w-[calc(100vw-2.5rem)] max-h-[calc(100vh-104px)] overflow-y-auto bg-white rounded-[24px] border border-[#e0dbce] shadow-[0_18px_44px_rgba(29,29,27,0.14)] p-3 space-y-2.5 z-50 origin-top-right transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                className={`absolute top-full right-0 mt-3 w-[min(300px,calc(100vw-2rem))] sm:w-[316px] max-h-[calc(100vh-92px)] sm:max-h-[calc(100vh-104px)] overflow-y-auto bg-white rounded-[22px] sm:rounded-[24px] border border-[#e0dbce] shadow-[0_18px_44px_rgba(29,29,27,0.14)] p-3 space-y-2.5 z-50 origin-top-right transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                   drawerOpen
                     ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
                     : 'opacity-0 -translate-y-2 scale-[0.97] pointer-events-none'
@@ -360,7 +360,7 @@ export function StudentWorkspace({
                     }
                   }}
                   aria-expanded={showNotifications}
-                  className="relative w-11 h-11 rounded-full flex items-center justify-center shrink-0 cursor-pointer"
+                  className="relative w-12 h-12 rounded-full flex items-center justify-center shrink-0 cursor-pointer"
                   title={unreadNotifications > 0 ? 'اعلان‌ها و تنظیمات' : 'تغییر آواتار و تنظیمات'}
                 >
                   <img
@@ -384,7 +384,7 @@ export function StudentWorkspace({
                   role="dialog"
                   aria-label="اعلان‌های یادگیری"
                   aria-hidden={!showNotifications}
-                  className={`absolute top-full right-0 mt-3 w-[300px] sm:w-[320px] max-w-[calc(100vw-6rem)] sm:max-w-[calc(100vw-2.5rem)] bg-white rounded-[24px] border border-[#e0dbce] shadow-[0_18px_44px_rgba(29,29,27,0.14)] p-5 space-y-3 z-50 origin-top-right transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  className={`fixed inset-x-4 top-[72px] w-auto sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-3 sm:w-[320px] sm:max-w-[calc(100vw-2.5rem)] max-h-[calc(100vh-92px)] overflow-y-auto bg-white rounded-[22px] sm:rounded-[24px] border border-[#e0dbce] shadow-[0_18px_44px_rgba(29,29,27,0.14)] p-4 sm:p-5 space-y-3 z-50 origin-top sm:origin-top-right transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     showNotifications
                       ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
                       : 'opacity-0 -translate-y-2 scale-[0.97] pointer-events-none'
@@ -418,9 +418,11 @@ export function StudentWorkspace({
                 </div>
               </div>
               <div className="min-w-0">
-                <div className="flex flex-col items-start gap-0.5 whitespace-nowrap leading-tight">
-                  <span className="text-sm font-bold text-[#1d1d1b]">{student.firstName}</span>
-                  <span className="text-xs font-semibold text-[#686562] hidden sm:inline">
+                <div className="flex flex-col items-start gap-0.5 leading-tight min-w-0">
+                  <span className="text-sm font-bold text-[#1d1d1b] truncate max-w-[120px] sm:max-w-none">
+                    {student.firstName}
+                  </span>
+                  <span className="text-xs font-semibold text-[#686562] hidden sm:inline truncate">
                     {student.className} / معلم: خانم رضایی
                   </span>
                 </div>
@@ -440,7 +442,7 @@ export function StudentWorkspace({
             <img
               src="/images/ui/ui-18.svg"
               alt="نارنج"
-              className="h-11 w-auto object-contain block"
+              className="h-9 sm:h-11 w-auto object-contain block"
               referrerPolicy="no-referrer"
             />
           </button>
@@ -448,17 +450,17 @@ export function StudentWorkspace({
       </header>
 
       {/* Main Content Workspace */}
-      <main className="flex-1 w-full max-w-[1200px] mx-auto px-5 md:px-9 py-6 md:py-9">
+      <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 md:px-9 py-5 sm:py-6 md:py-9">
         {/* ==================== STU-01: STUDENT HOME ==================== */}
         {view === 'home' && (
-          <div className="space-y-10">
+          <div className="space-y-8 sm:space-y-10">
             {/* Section 1: Cozy Blue Banner Hero + Greeting + Active Continuation Card */}
-            <section className="relative overflow-hidden rounded-[24px] bg-[#cad9f0] lg:aspect-[3585/1103] p-6 sm:p-8 lg:py-8 lg:pl-7 lg:pr-[30%] grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 content-center items-stretch">
+            <section className="relative overflow-hidden rounded-[20px] sm:rounded-[24px] bg-[#cad9f0] lg:aspect-[3585/1103] p-5 sm:p-7 lg:py-8 lg:pl-7 lg:pr-[30%] grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 content-center items-stretch">
               <img
                 src="/images/ui/cozy-blue-banner.webp"
                 alt=""
                 aria-hidden="true"
-                className="pointer-events-none select-none absolute inset-0 w-full h-full object-contain object-top lg:object-right"
+                className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-right lg:object-contain lg:object-right"
               />
               <div
                 aria-hidden="true"
@@ -466,13 +468,13 @@ export function StudentWorkspace({
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[#cad9f0]/75 lg:hidden"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#cad9f0]/90 via-[#d8e7fa]/86 to-[#eaf4ff]/92 lg:hidden"
               />
 
               {/* RTL Start: Student Greeting & Personal Note harmonized with banner */}
-              <div className="relative z-10 lg:col-span-6 flex">
-                <div className="min-w-0 w-full lg:pr-5 h-full flex flex-col justify-between gap-4 lg:gap-0">
-                  <h1 className="text-2xl md:text-[28px] font-bold text-[#1d1d1b] leading-tight">
+              <div className="relative z-10 md:col-span-6 flex">
+                <div className="min-w-0 w-full lg:pr-5 h-full flex flex-col justify-between gap-3 md:gap-4 lg:gap-0">
+                  <h1 className="text-[22px] sm:text-2xl md:text-[26px] lg:text-[28px] font-bold text-[#1d1d1b] leading-tight">
                     سلام {student.firstName}!
                   </h1>
                   <div className="text-sm md:text-base font-semibold leading-relaxed space-y-1">
@@ -483,7 +485,7 @@ export function StudentWorkspace({
               </div>
 
               {/* RTL End: Continue Practice Card harmonized with banner */}
-              <div className="relative z-10 lg:col-span-6">
+              <div className="relative z-10 md:col-span-6 pt-4 border-t border-white/60 md:pt-0 md:border-t-0">
                 {(() => {
                   const fractionPercent =
                     activeSession?.skillId === 'skill-fraction-area' &&
@@ -491,7 +493,7 @@ export function StudentWorkspace({
                       ? Math.min(100, Math.max(0, activeSession.smartScore))
                       : 40;
                   return (
-                    <div className="w-full lg:max-w-[330px] lg:ml-auto lg:-mr-5 space-y-3">
+                    <div className="w-full md:max-w-[340px] lg:max-w-[330px] lg:ml-auto lg:-mr-5 space-y-3">
                       <h2 className="text-base md:text-[17px] font-bold text-[#1d1d1b] leading-snug">
                         جمع کسرها با مخرج برابر
                       </h2>
@@ -550,7 +552,7 @@ export function StudentWorkspace({
                   </span>
                 </div>
 
-                <div className="narenj-cream-card !bg-[#f5f1e4] flex-1 px-5 md:px-6 py-3 pb-5 flex flex-col justify-between">
+                <div className="narenj-cream-card !bg-[#f5f1e4] flex-1 px-4 sm:px-5 md:px-6 py-3 pb-5 flex flex-col justify-between">
                   <div className="space-y-1">
                     {[
                       {
@@ -588,10 +590,10 @@ export function StudentWorkspace({
                         key={item.id}
                         type="button"
                         onClick={() => handleLaunchSkill(item.skillId, primaryAssignment?.id)}
-                        className="w-full py-3.5 text-start flex items-start gap-5 group cursor-pointer"
+                        className="w-full py-3.5 text-start flex items-start sm:items-stretch gap-3.5 sm:gap-5 group cursor-pointer"
                       >
                         <span
-                          className="w-[60px] h-[60px] rounded-[16px] bg-white inline-flex items-center justify-center overflow-hidden shrink-0"
+                          className="w-[60px] h-[60px] sm:w-[76px] sm:h-auto sm:min-h-[76px] sm:self-stretch rounded-[16px] sm:rounded-[18px] bg-white inline-flex items-center justify-center overflow-hidden shrink-0"
                           aria-hidden="true"
                         >
                           <img
@@ -601,9 +603,9 @@ export function StudentWorkspace({
                             referrerPolicy="no-referrer"
                           />
                         </span>
-                        <div className="flex-1 min-w-0 space-y-2.5">
-                          <div className="flex items-center justify-between gap-3">
-                            <h3 className="text-base font-bold text-[#1d1d1b] group-hover:text-[#ff5c0c] transition-colors">
+                        <div className="flex-1 min-w-0 sm:min-h-[76px] flex flex-col justify-between gap-2">
+                          <div className="flex items-center justify-between gap-2.5 sm:gap-3">
+                            <h3 className="text-[15px] sm:text-base leading-tight font-bold text-[#1d1d1b] group-hover:text-[#ff5c0c] transition-colors">
                               {item.title}
                             </h3>
                           </div>
@@ -663,7 +665,7 @@ export function StudentWorkspace({
                     ))}
                   </div>
 
-                  <div className="flex items-center justify-between gap-4 pt-4 mt-2">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-4 mt-2">
                     <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#c74809] tabular-nums">
                       <CheckCircle2 className="w-4 h-4 text-[#c74809] shrink-0" aria-hidden="true" />
                       <span>۲ تکلیف را انجام داده‌ای</span>
@@ -686,7 +688,7 @@ export function StudentWorkspace({
                   پیشرفت من
                 </h2>
 
-                <div className="narenj-cream-card !bg-[#f5f1e4] flex-1 p-5 md:p-6 flex flex-col justify-between gap-5">
+                <div className="narenj-cream-card !bg-[#f5f1e4] flex-1 p-4 sm:p-5 md:p-6 flex flex-col justify-between gap-5">
                   <div className="space-y-5">
                     <p className="text-sm md:text-base text-[#3c3c3c] leading-relaxed">
                       <strong className="text-3xl font-bold text-[#1d1d1b] tracking-tight [font-variant-numeric:proportional-nums] ml-1.5 align-baseline">
@@ -746,7 +748,7 @@ export function StudentWorkspace({
                 نتیجه‌های تازه
               </h2>
 
-              <div className="rounded-[24px] bg-white border border-[#e0dbce] p-5 md:p-6 grid grid-cols-1 md:grid-cols-3 gap-5 items-center">
+              <div className="rounded-[20px] sm:rounded-[24px] bg-white border border-[#e0dbce] p-4 sm:p-5 md:p-6 grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 items-center">
                 {[
                   {
                     id: 'res-symmetry',
@@ -754,7 +756,8 @@ export function StudentWorkspace({
                     score: 100,
                     coins: 30,
                     when: 'دیروز',
-                    icon: '/images/ui/res-25.svg',
+                    icon: '/images/ui/res-27.svg',
+                    iconClassName: 'w-[86%] h-[86%]',
                   },
                   {
                     id: 'res-time',
@@ -763,6 +766,7 @@ export function StudentWorkspace({
                     coins: 20,
                     when: '۳ روز پیش',
                     icon: '/images/ui/res-26.svg',
+                    iconClassName: 'w-full h-full',
                   },
                   {
                     id: 'res-mult-2d',
@@ -770,40 +774,43 @@ export function StudentWorkspace({
                     score: 65,
                     coins: 10,
                     when: '۵ روز پیش',
-                    icon: '/images/ui/res-27.svg',
+                    icon: '/images/ui/res-25.svg',
+                    iconClassName: 'w-[81%] h-[81%]',
                   },
                 ].map((res, idx) => (
                   <div
                     key={res.id}
-                    className={`flex items-center gap-3.5 ${
+                    className={`flex items-stretch gap-2.5 sm:gap-3 ${
                       idx > 0
-                        ? 'pt-4 border-t border-[#e0dbce] md:pt-0 md:border-t-0 md:border-r md:border-[#e0dbce] md:pr-5'
+                        ? 'pt-4 border-t border-[#e0dbce] lg:pt-0 lg:border-t-0 lg:border-r lg:border-[#e0dbce] lg:pr-5'
                         : ''
                     }`}
                   >
                     <span
-                      className="w-[64px] h-[64px] inline-flex items-center justify-center shrink-0"
+                      className="w-[52px] h-[52px] sm:w-[56px] sm:h-[56px] self-center inline-flex items-center justify-center shrink-0"
                       aria-hidden="true"
                     >
                       <img
                         src={res.icon}
                         alt=""
-                        className="w-full h-full object-contain"
+                        className={`${res.iconClassName} object-contain`}
                         referrerPolicy="no-referrer"
                       />
                     </span>
-                    <div className="flex-1 min-w-0 space-y-2">
+                    <div className="flex-1 min-w-0 min-h-[52px] sm:min-h-[56px] flex flex-col justify-between gap-1.5 pl-2 sm:pl-3">
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-base font-bold text-[#1d1d1b] truncate">{res.title}</h3>
-                        <span className="text-xs md:text-sm text-[#686562] shrink-0">
+                        <h3 className="text-[15px] sm:text-base leading-tight font-bold text-[#1d1d1b] truncate">
+                          {res.title}
+                        </h3>
+                        <span className="text-xs sm:text-sm leading-tight text-[#686562] shrink-0">
                           {res.when}
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-sm text-[#3c3c3c] tabular-nums">
+                        <span className="text-xs sm:text-sm text-[#3c3c3c] tabular-nums">
                           نمرهٔ {toPersianDigits(res.score)} از ۱۰۰
                         </span>
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ffe121] text-[#1d1d1b] text-xs font-bold tabular-nums">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ffe121] text-[#1d1d1b] text-xs font-bold tabular-nums whitespace-nowrap shrink-0">
                           <Coins className="w-3.5 h-3.5 text-[#1d1d1b] shrink-0" aria-hidden="true" />
                           <span>{toPersianDigits(res.coins)} سکه گرفتی</span>
                         </span>
@@ -979,7 +986,7 @@ export function StudentWorkspace({
                             return (
                               <div
                                 key={skill.id}
-                                className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4"
                               >
                                 <div className="space-y-1 min-w-0">
                                   <div className="flex flex-wrap items-center gap-2 text-xs text-[#686562]">
@@ -1004,7 +1011,7 @@ export function StudentWorkspace({
                                   </p>
                                 </div>
 
-                                <div className="flex items-center gap-4 shrink-0">
+                                <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 w-full sm:w-auto pt-1 sm:pt-0">
                                   <div className="flex items-center gap-2">
                                     <MedalIcon tier={medal.tier} size={24} />
                                     <span className="text-sm font-bold text-[#1d1d1b] tabular-nums w-10 text-center">
@@ -1045,7 +1052,7 @@ export function StudentWorkspace({
             </div>
 
             {/* Summary KPI Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
               <div className="narenj-cream-card p-5 flex items-center gap-4">
                 <StickerSubmitted className="w-16 h-16 shrink-0" />
                 <div>
@@ -1104,7 +1111,7 @@ export function StudentWorkspace({
                   return (
                     <div
                       key={skill.id}
-                      className="px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                      className="px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3.5 md:gap-4"
                     >
                       <div className="space-y-1 min-w-0 flex-1">
                         <div className="flex items-center gap-2 text-xs text-[#686562]">
@@ -1126,7 +1133,7 @@ export function StudentWorkspace({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-4 shrink-0">
+                      <div className="flex items-center justify-between md:justify-end gap-4 shrink-0 w-full md:w-auto pt-1 md:pt-0">
                         <div className="flex items-center gap-2 text-sm tabular-nums">
                           <MedalIcon tier={medal.tier} size={24} />
                           <span className="font-bold text-[#1d1d1b]">
@@ -1185,10 +1192,13 @@ export function StudentWorkspace({
           role="dialog"
           aria-modal="true"
           aria-labelledby="settings-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowSettings(false);
+          }}
         >
-          <div className="bg-white rounded-[24px] max-w-lg w-full p-6 border border-[#e0dbce] shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-[22px] sm:rounded-[24px] max-w-lg w-full p-5 sm:p-6 border border-[#e0dbce] shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
-              <h2 id="settings-modal-title" className="text-xl font-bold text-[#1d1d1b]">
+              <h2 id="settings-modal-title" className="text-lg sm:text-xl font-bold text-[#1d1d1b]">
                 تنظیمات و انتخاب آواتار
               </h2>
               <button
@@ -1202,7 +1212,7 @@ export function StudentWorkspace({
             </div>
 
             <div className="space-y-3">
-              <div className="grid grid-cols-4 gap-3">
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3">
                 {AVATAR_REGISTRY.filter((a) => a.category === 'girl' || a.category === 'boy').map(
                   (av) => {
                     const selected = av.id === student.avatarId;
